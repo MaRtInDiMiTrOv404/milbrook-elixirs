@@ -16,10 +16,10 @@
   const pick = arr => arr[(Math.random() * arr.length) | 0];
 
   const PALETTE = {
-    grass: '#6b8e4c', lotGrass: '#729a52', asphalt: '#3b3e44', sidewalk: '#aaa79d', concrete: '#8e8a80',
+    grass: '#77a855', lotGrass: '#82b45e', asphalt: '#3b3e44', sidewalk: '#aaa79d', concrete: '#8e8a80',
     industrial: '#7c7a74', parking: '#45484d', path: '#cfc7b4', water: '#2e6f9f',
-    walls: ['#d9c7a7', '#c9a98a', '#b9b2a3', '#d7d2c4', '#a8b5bf', '#c48b7a', '#9aa7a0', '#e0d0b0'],
-    roofs: ['#7a4a3a', '#5a4a44', '#4a5a6a', '#6a5a4a', '#8a5a4a'],
+    walls: ['#f0d9ae', '#e8b48f', '#cfd8dc', '#f5eeda', '#a9cbe8', '#e89a7d', '#a8c8a8', '#f7e3b0', '#e8c8d8'],
+    roofs: ['#a8543a', '#6a5a52', '#4a6a8a', '#7a6248', '#b56a42', '#5a7a5a'],
     brick: ['#9a4a3a', '#b06a4a', '#7a5a4a', '#8a6a5a', '#a07a6a', '#6a6a72', '#b8a888', '#8f6f5f'],
     awning: ['#b53a3a', '#2f7a4a', '#2f5a9a', '#d9a020', '#7a3a8a'],
     containers: ['#b5462f', '#2f6fa8', '#3f8a4f', '#d99a2a', '#7a7a7a', '#8a3a7a'],
@@ -84,6 +84,10 @@
       // бордюри по ръба на тротоара
       B.box(x2 - x1, 0.17, 0.3, (x1 + x2) / 2, 0, z1 + 0.15, '#cfccc2'); B.box(x2 - x1, 0.17, 0.3, (x1 + x2) / 2, 0, z2 - 0.15, '#cfccc2');
       B.box(0.3, 0.17, z2 - z1, x1 + 0.15, 0, (z1 + z2) / 2, '#cfccc2'); B.box(0.3, 0.17, z2 - z1, x2 - 0.15, 0, (z1 + z2) / 2, '#cfccc2');
+      // улични детайли: кошчета, хидранти, каси, цветя (сливат се, почти без цена)
+      B.bin(x1 + 2.2, z2 - 1.2); B.hydrant(x2 - 1.4, z1 + 1.4);
+      B.box(0.7, 0.7, 0.7, x2 - 2.4, 0.15, z2 - 2.2, '#a07a36'); B.box(0.55, 0.55, 0.55, x2 - 2.3, 0.85, z2 - 2.1, '#8a6a45');
+      for (let fx = x1 + 5; fx < x2 - 4; fx += 11) { B.box(1.4, 0.35, 0.5, fx, 0.15, z1 + 0.85, '#7a5a3a'); B.sphere(0.32, fx - 0.35, 0.62, z1 + 0.85, '#e06a8a', 0); B.sphere(0.3, fx + 0.35, 0.6, z1 + 0.85, '#f0c030', 0); B.sphere(0.34, fx, 0.72, z1 + 0.85, '#5f9a45', 0); }
       // светофар на северозападния ъгъл на всеки квартал
       if ((c + r) % 2 === 0) B.trafficLight(x1 + 0.9, z1 + 0.9, Math.PI / 4);
       // улични лампи по двата края на квартала

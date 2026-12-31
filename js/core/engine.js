@@ -26,11 +26,11 @@
 
   E.init = function (canvas) {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, G.IsMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, G.IsMobile ? 1.25 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.18;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (G.Tex) G.Tex.setAniso(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
@@ -44,7 +44,7 @@
     scene.add(hemi);
     sun = new THREE.DirectionalLight(0xffffff, 1.2);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(G.IsMobile ? 2048 : 4096, G.IsMobile ? 2048 : 4096);
+    sun.shadow.mapSize.set(G.IsMobile ? 1024 : 2048, G.IsMobile ? 1024 : 2048);
     sun.shadow.camera.left = -42; sun.shadow.camera.right = 42;
     sun.shadow.camera.top = 42; sun.shadow.camera.bottom = -42;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 260;
@@ -171,6 +171,23 @@
     E.clouds2.position.x = E.clouds.position.x - 900; E.clouds2.position.z = camPos.z;
   };
 
+  /* Адаптивно качество: сваля pixelRatio/пост-обработка/сенки при нисък FPS */
+  E.quality = 2; E._fpsAcc = 0; E._fpsN = 0; E._fpsT = 0;
+  E.adapt = function (dt) {
+    if (!G.IsMobile) return;
+    E._fpsAcc += dt; E._fpsN++; E._fpsT += dt;
+    if (E._fpsT < 2.5) return;
+    const fps = E._fpsN / E._fpsAcc; E._fpsAcc = 0; E._fpsN = 0; E._fpsT = 0;
+    if (fps < 27 && E.quality > 0) {
+      E.quality--;
+      if (E.quality === 1) { renderer.setPixelRatio(1); if (G.Post) G.Post.resize(); }
+      if (E.quality === 0) { if (G.Post) G.Post.enabled = false; sun.castShadow = false; }
+    } else if (fps > 55 && E.quality < 2) {
+      E.quality++;
+      if (E.quality === 1) { sun.castShadow = true; }
+      if (E.quality === 2) { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25)); if (G.Post) { G.Post.enabled = true; G.Post.resize(); } }
+    }
+  };
   E.render = function (night) {
     if (G.Post && G.Post.enabled) G.Post.render(scene, camera, night || 0);
     else { renderer.setRenderTarget(null); renderer.render(scene, camera); }

@@ -20,7 +20,7 @@
         modules: { filter: false, conv1: false, conv2: false, boost: false },
         modsOn: { filter: false, conv1: false, conv2: false, boost: false },
         stats: { earned: 0, sold: {}, bigMix: 0, todayEarned: 0, yesterdayEarned: 0 },
-        quest: 0, waypoint: null, log: [], playtime: 0
+        quest: 0, waypoint: null, log: [], playtime: 0, orders: []
       };
       return st;
     },
@@ -142,7 +142,7 @@
       let color = G.EFFECTS[dom].color;
       if (sec) color = G.Icons.mixHex(G.EFFECTS[dom].color, G.EFFECTS[sec].color, 0.35);
       const tierName = tier > 0 ? G.TIERS[tier].name + ' ' : '';
-      const name = tierName + G.EFFECTS[dom].adj + ' еликсир';
+      const name = tierName + G.EFFECTS[dom].adj + ' еликсир' + (tier >= 2 && G.FUN ? ' ' + G.FUN.elixirSuffix[(id.length * 7) % G.FUN.elixirSuffix.length] : '');
       const def = {
         id, type: 'product', name, effects, tier, cost,
         value: Math.max(1, Math.round(raw * G.TIERS[tier].mult)),

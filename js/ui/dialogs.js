@@ -149,7 +149,7 @@
   D.offer = function (cus, cs, def, S, q) {
     const p = S.price;
     if (p > q.max * 1.2) {
-      S.result = 'refuse'; S.resultText = `„$${p} за брой?! Твърде е скъпо. Мислиш, че съм глупак?“ (${cus.name} губи интерес.)`;
+      S.result = 'refuse'; S.resultText = G.FUN.pick(G.FUN.dealExpensive) + ` (${cus.name} губи интерес.)`;
       cs.rel = Math.max(0, cs.rel - 3); G.Audio.play('error');
     } else if (p > q.max) {
       S.result = 'counter'; S.counter = Math.round(q.max); S.resultText = `„Толкова не мога да дам. Максимумът ми е $${Math.round(q.max)} за брой.“`;
@@ -169,6 +169,10 @@
     else if (p < q.min) { gain = 4; text = `„Изненадващо изгодно!“ ${cus.name} плаща <span class="money">$${total}</span>. (+4 отношение)`; }
     else { gain = 3; text = `„Ще го взема.“ ${cus.name} плаща <span class="money">$${total}</span>. (+3 отношение)`; }
     cs.rel = Math.min(100, cs.rel + gain); cs.met = true; cs.boughtDay = st.day; cs.deals++;
+    if (inGold || gain >= 4) text += ' ' + G.FUN.pick(G.FUN.dealOk);
+    // изпълнена телефонна поръчка?
+    const ord = (st.orders || []).find(o => o.cust === cus.id && o.day === st.day && !o.done && def.effects[o.want] && S.amount >= o.qty);
+    if (ord) { ord.done = true; G.Wallet.add(st, ord.bonus, 'Бонус поръчка: ' + cus.name); text += ` 📱 Поръчка изпълнена! Бонус <span class="money">+$${ord.bonus}</span>.`; if (st.waypoint && st.waypoint.label.includes(cus.name)) st.waypoint = null; }
     st.stats.sold[cus.id] = (st.stats.sold[cus.id] || 0) + S.amount;
     st.stats.soldCount = (st.stats.soldCount || 0) + S.amount;
     st.stats.todayDeals = (st.stats.todayDeals || 0) + 1;
@@ -227,7 +231,7 @@
     const has = G.State.hasSave();
     document.getElementById('overlay').innerHTML = `<div class="window menu-window" style="background:rgba(14,16,24,0.9)">
       <div class="title">МИЛБРУК<br><span>ЕЛИКСИРИ</span></div>
-      <div class="sub center" style="margin-bottom:14px">Смесвай. Продавай. Изкачи се. — 3D търговска игра</div>
+      <div class="sub center" style="margin-bottom:14px">Смесвай. Продавай. Изкачи се. — v1.1 · поръчки по телефона 📱</div>
       ${has ? '<button class="btn primary" id="continue">Продължи</button>' : ''}
       <button class="btn ${has ? '' : 'primary'}" id="new">Нова игра</button>
       <div class="menu-list">

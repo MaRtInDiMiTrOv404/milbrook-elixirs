@@ -18,11 +18,12 @@
   H.show = on => { $('hud').classList.toggle('hidden', !on); };
 
   H.toast = function (html, kind) {
+    if (H._lastToast === html) return; H._lastToast = html;
     const d = document.createElement('div');
     d.className = 'toast ' + (kind || '');
     d.innerHTML = html;
     H.el.toasts.appendChild(d);
-    while (H.el.toasts.children.length > 5) H.el.toasts.firstChild.remove();
+    while (H.el.toasts.children.length > 3) H.el.toasts.firstChild.remove();
     setTimeout(() => { d.style.transition = 'opacity 0.5s'; d.style.opacity = '0'; setTimeout(() => d.remove(), 500); }, 4200);
   };
 

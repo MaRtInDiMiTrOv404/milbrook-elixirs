@@ -23,6 +23,12 @@
       if (e.target.closest && e.target.closest('.slot[data-id]')) UI.hideTip();
     });
     UI.el.addEventListener('mousedown', e => { if (e.button === 2) e.preventDefault(); });
+    // Тап/клик извън панела го затваря (телефон, инвентар и др.)
+    UI.el.addEventListener('pointerdown', e => {
+      if (e.target === UI.el && UI.closable(UI.current)) { e.preventDefault(); UI.close(); }
+    });
+    // Android бутон „назад“ затваря панела, вместо да излиза от играта
+    window.addEventListener('popstate', () => { if (UI._hist && UI.closable(UI.current)) { UI._fromBack = true; UI.close(); UI._fromBack = false; } });
     UI.el.addEventListener('contextmenu', e => e.preventDefault());
     G.Input.lockChange = locked => {
       document.getElementById('lock-hint').classList.add('hidden');
@@ -32,9 +38,19 @@
 
   UI.canMove = function () { return !UI.current && G.Game.playing; };
 
+  UI.closable = function (name) { return ['phone','inventory','storage','mixer','supplier','deal','mailbox','sleep'].includes(name); };
   UI.open = function (name, html) {
+    const was = UI.current;
     if (UI.current !== name) UI.dropHeld();
     UI.el.innerHTML = html;
+    // Голям видим ✕ за затваряне (особено на телефон, където тъч бутоните се крият)
+    if (UI.closable(name)) {
+      const x = document.createElement('button');
+      x.className = 'ui-close'; x.textContent = '✕'; x.setAttribute('aria-label', 'Затвори');
+      x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); UI.close(); });
+      UI.el.appendChild(x);
+      if (was !== name && !UI._hist) { try { history.pushState({ ui: name }, ''); UI._hist = true; } catch (e) {} }
+    }
     UI.el.classList.toggle('phone-mode', name === 'phone');
     UI.el.classList.remove('hidden');
     document.body.classList.add('ui-open');
@@ -45,6 +61,8 @@
     return UI.el;
   };
   UI.close = function () {
+    if (UI._hist && !UI._fromBack) { UI._hist = false; try { history.back(); } catch (e) {} }
+    UI._hist = false;
     const cb = UI.onClose; UI.onClose = null;
     UI.dropHeld();
     UI.hideTip();

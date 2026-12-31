@@ -6,18 +6,40 @@
   const P = {};
 
   /* ---------- Инвентар ---------- */
+  P.sel = null;
+  P.detailHTML = function () {
+    const st = G.state;
+    const slot = P.sel !== null ? st.inv[P.sel] : null;
+    if (!slot) return '<div class="inv-detail-empty">🎒<br>Избери предмет,<br>за да видиш детайли.</div>';
+    const def = G.ItemDB.get(slot.id);
+    if (!def) return '<div class="inv-detail-empty">?</div>';
+    const known = def.type !== 'ingredient' || st.knownIng[slot.id.slice(2)];
+    return `<div class="inv-detail-icon tier-${def.tier || 0}"><img src="${G.Icons.url(slot.id)}"></div>
+      <div class="inv-detail-name ${def.type === 'product' ? G.UI.tierClass(def.tier) : ''}">${def.name}</div>
+      <div class="inv-detail-type">${def.type === 'product' ? G.TIERS[def.tier].name + ' еликсир' : 'Съставка'} · ×${slot.qty}</div>
+      <div>${G.UI.pills(def.effects, known)}</div>
+      <div class="kv"><span>${def.type === 'product' ? 'Пазарна стойност' : 'Цена при доставчик'}</span><span class="money">$${def.type === 'product' ? def.value : def.price}</span></div>
+      ${def.type === 'product' ? `<div class="kv"><span>Себестойност</span><span>$${def.cost}</span></div>` : ''}
+      <div class="inv-detail-desc">${def.desc || ''}</div>`;
+  };
   P.openInventory = function () {
     const st = G.state;
-    const html = `<div class="window" id="inv">
-      <h2>Инвентар</h2>
-      <div class="sub">Клик: вземи / пусни · Десен клик: вземи половина / пусни един · <kbd>Tab</kbd> затваря</div>
-      <div class="grid">${G.UI.gridHTML(st.inv, 8, 40)}</div>
-      <div class="grid-label">Лента (1–8)</div>
-      <div class="grid">${G.UI.gridHTML(st.inv, 0, 8, true)}</div>
+    const html = `<div class="window inv-window" id="inv">
+      <div class="inv-head"><span>🎒 ИНВЕНТАР</span><span class="inv-cash">$${st.cash.toLocaleString('bg-BG')}</span></div>
+      <div class="inv-body">
+        <div class="inv-main">
+          <div class="grid">${G.UI.gridHTML(st.inv, 8, 40)}</div>
+          <div class="grid-label">⚡ Бърза лента (1–8)</div>
+          <div class="grid">${G.UI.gridHTML(st.inv, 0, 8, true)}</div>
+          <div class="sub" style="margin:8px 0 0">Тап: избери · Клик: вземи/пуснии · Десен клик: половина</div>
+        </div>
+        <div class="inv-detail">${P.detailHTML()}</div>
+      </div>
     </div>`;
     G.UI.open('inventory', html);
     G.UI.el.querySelectorAll('.slot').forEach(s => {
-      s.addEventListener('mousedown', e => { e.preventDefault(); P.invClick(+s.getAttribute('data-i'), e.button === 2); });
+      s.addEventListener('mousedown', e => { e.preventDefault(); P.sel = +s.getAttribute('data-i'); P.invClick(P.sel, e.button === 2); });
+      if (+s.getAttribute('data-i') === P.sel) s.classList.add('sel');
     });
   };
 

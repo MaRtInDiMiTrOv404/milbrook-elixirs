@@ -73,6 +73,10 @@
     parts.torso = torso; parts.shoulders = shoulders;
     g.add(parts.legL, parts.legR, torso, shoulders, neck, parts.armL, parts.armR, parts.headGroup);
     if (def.hat) { const hat = box(0.4, 0.12, 0.4, def.hat); hat.position.y = 0.45; parts.headGroup.add(hat); const brim = box(0.42, 0.03, 0.22, def.hat); brim.position.set(0, 0.41, 0.28); parts.headGroup.add(brim); }
+    const acc = Math.random();
+    if (acc < 0.3) { const gl = box(0.3, 0.05, 0.03, '#1a1a1a'); gl.position.set(0, 0.23, 0.18); parts.headGroup.add(gl); }
+    else if (acc < 0.55) { const bp = box(0.42, 0.52, 0.2, ['#b53a3a','#2f5a9a','#2f8f5b','#e0b030'][(Math.random()*4)|0]); bp.position.set(0, 1.18, -0.26); g.add(bp); }
+    else if (acc < 0.75) { const sc = box(0.4, 0.12, 0.36, ['#e06a8a','#4fd8ff','#ffd23f'][(Math.random()*3)|0]); sc.position.y = 1.47; g.add(sc); }
     if (kind === 'supplier') { const apron = box(0.5, 0.55, 0.06, '#f1ece2'); apron.position.set(0, 0.95, 0.17); g.add(apron); }
     return { group: g, parts };
   }

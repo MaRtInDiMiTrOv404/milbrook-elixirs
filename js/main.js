@@ -29,6 +29,7 @@
       G.World.updateCars(dt);
       G.NPC.update(dt, t, G.Player.pos);
     }
+    G.Engine.adapt(dt);
     G.Engine.render(G.Engine.nightFactor || 0);
     requestAnimationFrame(loop);
   }

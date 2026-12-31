@@ -240,6 +240,8 @@
       if (door === 'e') B.box(0.12, 2.2, 1.3, x + w / 2 + off, 0, z, doorC);
       if (door === 'w') B.box(0.12, 2.2, 1.3, x - w / 2 - off, 0, z, doorC);
     }
+    // саксии с цветя под прозорците
+    B.box(1.5, 0.28, 0.4, x, 0.92, z + d / 2 + 0.25, '#7a5a3a'); B.sphere(0.3, x - 0.4, 1.25, z + d / 2 + 0.25, '#e06a8a', 0); B.sphere(0.28, x + 0.4, 1.22, z + d / 2 + 0.25, '#f0c030', 0);
     // стъпало
     if (door === 's') B.box(1.8, 0.18, 0.9, x, 0, z + d / 2 + 0.5, '#b9b3a6');
     if (door === 'n') B.box(1.8, 0.18, 0.9, x, 0, z - d / 2 - 0.5, '#b9b3a6');
@@ -280,8 +282,8 @@
     const fz = front === 's' ? z + d / 2 + 0.08 : z - d / 2 - 0.08, sgn = front === 's' ? 1 : -1;
     B.box(w * 0.8, 2.4, 0.16, x, 0.3, fz, '#2f3a48');
     B.box(1.3, 2.4, 0.2, x - w * 0.3, 0.3, fz + sgn * 0.02, '#1f2630');
-    B.box(w * 0.9, 0.2, 1.6, x, 2.9, fz + sgn * 0.8, o.awning || '#b53a3a');     // навес
-    B.box(w * 0.7, 0.7, 0.3, x, 3.2, fz + sgn * 0.2, o.sign || '#f0d060');         // вывеска
+    for (let ai = 0; ai < 8; ai++) B.box(w * 0.9 / 8, 0.2, 1.6, x - w * 0.45 + (ai + 0.5) * w * 0.9 / 8, 2.9, fz + sgn * 0.8, ai % 2 ? '#f4efe6' : (o.awning || '#b53a3a')); // раиран навес
+    B.box(w * 0.7, 0.7, 0.3, x, 3.2, fz + sgn * 0.2, o.sign || '#ffd23f');         // светеща табела
     // прозорци на горните етажи
     const nx = Math.max(1, Math.floor((w - 2) / 2.6)), nz = Math.max(1, Math.floor((d - 2) / 2.6));
     for (let f = 1; f < floors; f++) {

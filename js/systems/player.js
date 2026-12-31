@@ -35,9 +35,9 @@
     if (control && tm && (tm.x || tm.y)) { fwd = -tm.y; side = tm.x; }
     const moving = Math.abs(fwd) > 0.01 || Math.abs(side) > 0.01;
     // издръжливост
-    const wantSprint = control && (G.Input.down('ShiftLeft') || (G.Touch && G.Touch.sprint)) && moving && fwd > 0;
-    if (wantSprint && P.stamina > 0.5) { P.stamina = Math.max(0, P.stamina - 16 * dt); P.sprinting = true; }
-    else { P.sprinting = false; P.stamina = Math.min(100, P.stamina + 14 * dt); }
+    const wantSprint = control && (G.Input.down('ShiftLeft') || G.Input.down('ShiftRight') || (G.Touch && G.Touch.sprint)) && moving;
+    if (wantSprint && P.stamina > 0.5) { P.stamina = Math.max(0, P.stamina - 13 * dt); P.sprinting = true; }
+    else { P.sprinting = false; P.stamina = Math.min(100, P.stamina + 18 * dt); }
     const speed = P.sprinting ? 8.6 : 4.8 * Math.min(1, Math.hypot(fwd, side) > 0 ? 1 : 1);
     const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
     // напред = (−sin, 0, −cos), надясно = (cos, 0, −sin)

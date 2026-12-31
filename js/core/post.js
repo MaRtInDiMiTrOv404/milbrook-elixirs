@@ -39,13 +39,13 @@
 
   P.init = function (r, mobile) {
     renderer = r;
-    scale = mobile ? 0.3 : 0.5; iterations = mobile ? 1 : 2;
+    scale = mobile ? 0.25 : 0.5; iterations = mobile ? 1 : 2;
     quadScene = new THREE.Scene(); quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
     quad.frustumCulled = false; quadScene.add(quad);
     mBright = mat(FRAG_BRIGHT, { tDiffuse: { value: null }, threshold: { value: 0.72 } });
     mBlur = mat(FRAG_BLUR, { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } });
-    mComp = mat(FRAG_COMP, { tScene: { value: null }, tBloom: { value: null }, strength: { value: P.strength }, vignette: { value: 0.45 }, saturation: { value: 1.08 }, contrast: { value: 1.04 } });
+    mComp = mat(FRAG_COMP, { tScene: { value: null }, tBloom: { value: null }, strength: { value: P.strength }, vignette: { value: 0.45 }, saturation: { value: 1.16 }, contrast: { value: 1.04 } });
     P.resize();
   };
 

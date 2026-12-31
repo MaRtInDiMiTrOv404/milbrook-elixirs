@@ -10,7 +10,7 @@
     state.stats = Object.assign({ earned: 0, sold: {}, bigMix: 0, todayEarned: 0, yesterdayEarned: 0 }, state.stats);
     state.modsOn = state.modsOn || { filter: false, conv1: false, conv2: false, boost: false };
     state.modules = state.modules || { filter: false, conv1: false, conv2: false, boost: false };
-    state.log = state.log || [];
+    state.log = state.log || []; state.orders = state.orders || [];
     G.state = state;
     if (state.tutDone === undefined) state.tutDone = true;   // стари записи без обучение
     G.Icons.clearCache();
@@ -25,7 +25,7 @@
       G.HUD.toast('<b>Добре дошъл в Милбрук!</b> Следвай задачата в горния ляв ъгъл.', 'info');
       G.HUD.say(G.IsMobile ? 'Джойстик вляво за движение, плъзгане вдясно за гледане, E за действие.' : 'WASD за движение, мишка за гледане, E за взаимодействие.', 6);
     }
-    Game.checkQuest();
+    Game.genOrders(); Game.checkQuest();
   };
 
   Game.update = function (dt, t) {
@@ -50,13 +50,33 @@
     }
   };
 
+  /* Поръчки от клиенти по телефона (Schedule-стил loop) */
+  Game.genOrders = function () {
+    const st = G.state;
+    st.orders = (st.orders || []).filter(o => o.day === st.day);
+    if (st.orders.length) return;
+    const pool = G.CUSTOMERS.filter(c => c.rank <= st.rank && st.customers[c.id] && st.customers[c.id].met);
+    const src = pool.length ? pool : G.CUSTOMERS.filter(c => c.rank <= st.rank);
+    const shuffled = src.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    st.orders = shuffled.map((c, i) => ({
+      id: 'o' + st.day + '_' + c.id, cust: c.id, day: st.day,
+      want: c.want[(Math.random() * c.want.length) | 0],
+      qty: 1 + ((Math.random() * Math.min(3, c.qty)) | 0),
+      bonus: 15 + st.rank * 10 + ((Math.random() * 20) | 0),
+      msg: G.FUN.pick(G.FUN.orderMsgs), accepted: false, done: false
+    }));
+    if (st.orders.length && st.tutDone) G.HUD.toast(`📱 <b>${st.orders.length} нови поръчки</b> в телефона (бутон ☎ → Поръчки).`, 'info');
+  };
+
   Game.newDay = function () {
     const st = G.state;
     st.day++;
     st.stats.yesterdayEarned = st.stats.todayEarned || 0; st.stats.todayEarned = 0;
     st.stats.todayDeals = 0;
     Game.restock();
-    G.HUD.toast(`<b>Нов ден</b> — ${G.DAYS_BG[st.day % 7]}. Доставчиците са заредени.`, 'info');
+    Game.genOrders();
+    G.HUD.toast(`<b>Нов ден</b> — ${G.DAYS_BG[st.day % 7]}. ${G.FUN.pick(G.FUN.dayEvents)}`, 'info');
+    if (Math.random() < 0.5) setTimeout(() => G.HUD.say(G.FUN.pick(G.FUN.mito), 6), 6000);
   };
 
   Game.sleep = function () {

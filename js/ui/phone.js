@@ -9,6 +9,7 @@
     { id: 'map', name: 'Карта', icon: '🗺', color: '#6fc3ff' },
     { id: 'rank', name: 'Ранг', icon: '★', color: '#f5b942' },
     { id: 'bank', name: 'Банка', icon: '$', color: '#6fe36f' },
+    { id: 'orders', name: 'Поръчки', icon: '✉', color: '#ff6f91' },
     { id: 'customers', name: 'Клиенти', icon: '☺', color: '#ff9ac2' },
     { id: 'suppliers', name: 'Доставчици', icon: '▦', color: '#ffb347' },
     { id: 'help', name: 'Помощ', icon: '?', color: '#c9d1dc' }
@@ -29,7 +30,7 @@
     const body = Ph.app === 'home'
       ? `<div class="apps">${APPS.map(a => `<div class="app" data-app="${a.id}"><div class="ic" style="background:${a.color}">${a.icon}</div>${a.name}</div>`).join('')}</div>`
       : `<div class="topbar"><div class="back" id="back">‹</div><div class="ttl">${APPS.find(a => a.id === Ph.app).name}</div></div><div class="screen">${Ph.screen(Ph.app)}</div>`;
-    G.UI.open('phone', `<div id="phone"><div class="status"><span>${G.Time.fmt(st.time)}</span><span>${wd}</span><span>▮▮▮ 86%</span></div>${body}</div>`);
+    G.UI.open('phone', `<div id="phone"><div class="status"><span>${G.Time.fmt(st.time)}</span><span>${wd}</span><span>▮▮▮ ${70 + (st.day * 7) % 30}%</span></div>${body}</div>`);
     G.UI.el.classList.add('phone-mode');
     const el = G.UI.el;
     el.querySelectorAll('[data-app]').forEach(a => a.addEventListener('click', () => { Ph.app = a.getAttribute('data-app'); G.Audio.play('click'); Ph.render(); }));
@@ -52,6 +53,17 @@
         <div class="kv"><span>Вчера</span><span>$${st.stats.yesterdayEarned || 0}</span></div>
         <div class="kv"><span>Общо от продажби</span><span>$${st.stats.earned || 0}</span></div>
         <div class="grid-label">Движения</div><div class="log">${st.log.map(l => `<div class="li"><span>${l.text}<div class="t">${l.t}</div></span><span class="${l.amt >= 0 ? 'money' : ''}" style="${l.amt < 0 ? 'color:#ff8a8a' : ''}">${l.amt >= 0 ? '+' : ''}$${l.amt}</span></div>`).join('') || '<div class="sub">Още няма движения.</div>'}</div>`;
+    }
+    if (app === 'orders') {
+      const ords = (st.orders || []).filter(o => o.day === st.day);
+      if (!ords.length) return '<div class="sub">Няма поръчки днес. Клиентите още пият кафе и се чудят на живота. ☕</div>';
+      return ords.map(o => {
+        const c = G.CUSTOMERS.find(x => x.id === o.cust);
+        return `<div class="contact"><div class="dot" style="background:${c.shirt}">${c.name[0]}</div><div class="grow"><div class="nm">${c.name} ${o.done ? '✓' : ''}</div>
+          <div class="ds">„${o.msg}“</div>
+          <div class="ds">Иска: <b>${G.EFFECTS[o.want].name}</b> ×${o.qty} · бонус <span class="money">+$${o.bonus}</span>${o.done ? ' · изпълнена 🎉' : ''}</div></div>
+          ${o.done ? '' : `<button class="btn small" data-order="${o.id}">Приеми</button>`}</div>`;
+      }).join('') + '<div class="sub" style="margin-top:8px">Приеми, отиди при клиента и му продай еликсир с искания ефект. Бонусът идва веднага след сделката.</div>';
     }
     if (app === 'customers') {
       return G.CUSTOMERS.filter(c => c.rank <= st.rank).map(c => {
@@ -81,6 +93,15 @@
   };
 
   Ph.bind = function (app, el) {
+    el.querySelectorAll('[data-order]').forEach(b => b.addEventListener('click', () => {
+      const o = (G.state.orders || []).find(x => x.id === b.getAttribute('data-order'));
+      if (!o) return;
+      o.accepted = true;
+      const c = G.CUSTOMERS.find(x => x.id === o.cust);
+      G.state.waypoint = { x: c.home[0], z: c.home[1], label: c.name + ' (поръчка)' };
+      G.Audio.play('success'); G.HUD.toast(`Поръчка приета: <b>${c.name}</b> чака ${G.EFFECTS[o.want].name} ×${o.qty}. Не го карай да чака като за автобус. 🚌`, 'info');
+      Ph.render();
+    }));
     el.querySelectorAll('[data-wp]').forEach(b => b.addEventListener('click', () => {
       const [x, z, name] = b.getAttribute('data-wp').split(',');
       G.state.waypoint = { x: +x, z: +z, label: name };

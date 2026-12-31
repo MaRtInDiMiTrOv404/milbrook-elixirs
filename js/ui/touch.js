@@ -64,9 +64,10 @@
       const b = el(id);
       b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('pressed'); down && down(); }, { passive: false });
       b.addEventListener('touchend', e => { e.preventDefault(); b.classList.remove('pressed'); up && up(); }, { passive: false });
+      b.addEventListener('touchcancel', () => { b.classList.remove('pressed'); up && up(); });
     };
     press('t-jump', () => { T.jump = true; });
-    press('t-sprint', () => { T.sprint = !T.sprint; el('t-sprint').classList.toggle('on', T.sprint); });
+    press('t-sprint', () => { T.sprint = true; el('t-sprint').classList.add('on'); }, () => { T.sprint = false; el('t-sprint').classList.remove('on'); });
     press('t-action', () => { if (!G.UI.current) G.Player.interact(); else if (G.UI.current === 'supplier') G.UI.close(); });
     press('t-inv', () => { const c = G.UI.current; if (c === 'inventory' || c === 'storage' || c === 'mixer') G.UI.close(); else if (!c) G.Panels.openInventory(); });
     press('t-phone', () => { if (G.UI.current === 'phone') G.UI.close(); else if (!G.UI.current) G.Phone.open(); });
