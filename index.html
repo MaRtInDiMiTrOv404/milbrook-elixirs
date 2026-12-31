@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Милбрук Еликсири — 3D търговска игра</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="cash" class="panel"><span class="sign">$</span><span id="cash-val">0</span></div>
+    <div id="clock" class="panel"><span id="day">Понеделник</span><span id="time">07:00</span></div>
+    <div id="rank" class="panel"><div class="rname">Новак</div><div class="rbar"><i></i></div><div class="rsub"></div></div>
+    <div id="quest" class="panel hidden"></div>
+    <canvas id="minimap" width="380" height="380"></canvas>
+    <div id="minimap-label"></div>
+    <div id="stamina"><i></i></div>
+    <div id="hotbar"></div>
+    <div id="crosshair"></div>
+    <div id="prompt" class="panel hidden"><kbd>E</kbd><span id="prompt-text"></span></div>
+    <div id="toasts"></div>
+    <div id="waypoint" class="hidden"><span></span><div class="diamond"></div></div>
+    <div id="subtitle" class="hidden"></div>
+    <div id="keys-hint"><kbd>Tab</kbd> Инвентар<br><kbd>B</kbd> Телефон<br><kbd>E</kbd> Взаимодействие<br><kbd>Esc</kbd> Меню</div>
+  </div>
+
+  <div id="touch-ui">
+    <div id="joy-zone"><div id="joy-base"><div id="joy-knob"></div></div></div>
+    <div id="look-zone"></div>
+    <div id="t-action-label"></div>
+    <button class="tbtn" id="t-action">E</button>
+    <button class="tbtn" id="t-jump">⤒</button>
+    <button class="tbtn" id="t-sprint">≫</button>
+    <button class="tbtn" id="t-inv">▦</button>
+    <button class="tbtn" id="t-phone">☎</button>
+    <button class="tbtn" id="t-menu">☰</button>
+  </div>
+  <div id="overlay" class="hidden"></div>
+  <div id="cursor-item" class="hidden"><img><span class="qty"></span></div>
+  <div id="tooltip" class="hidden"></div>
+  <div id="lock-hint" class="hidden">Кликни, за да продължиш</div>
+  <div id="fade"></div>
+
+  <script src="js/lib/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/world/textures.js"></script>
+  <script src="js/core/engine.js"></script>
+  <script src="js/core/post.js"></script>
+  <script src="js/core/input.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/world/build.js"></script>
+  <script src="js/world/town.js"></script>
+  <script src="js/world/npc.js"></script>
+  <script src="js/systems/player.js"></script>
+  <script src="js/systems/game.js"></script>
+  <script src="js/systems/tutorial.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/panels.js"></script>
+  <script src="js/ui/dialogs.js"></script>
+  <script src="js/ui/phone.js"></script>
+  <script src="js/ui/touch.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
